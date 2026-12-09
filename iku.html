@@ -108,5 +108,12 @@
     if(s&&s.date===d&&s.msg){var e=document.getElementById("closed");e.innerHTML=s.msg;e.style.display="block";}
   }).catch(function(){});
 </script>
+<script src="hol.js"></script>
+<script>
+  // インスタのカレンダーから取ったお休みの日も、赤いお知らせで出す（20261210-01）
+  lucuHol.then(function(H){if(!H)return;var e=document.getElementById("closed");
+    if(H.todayOff&&e.style.display!=="block"){e.textContent="今日は"+H.todayOff+"です。ごめんなさい。";e.style.display="block";}
+    if(H.lines.length){var b=document.createElement("p");b.style.cssText="font-weight:700;margin:8px 0 0";b.textContent=H.lines.join("　");e.parentNode.insertBefore(b,e.nextSibling);}});
+</script>
 </body>
 </html>
