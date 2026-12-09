@@ -9,6 +9,19 @@ def guess(n):
     if re.search(r'バッグ|バック|ポーチ|リュック|サコッシュ|財布|ショルダー', n): return 'bag'
     if re.search(r'ピアス|イヤリング|ブレス|ネックレス|帽子|ハット|キャップ|マット|ストール|マフラー|ソックス|靴下|お香|リング|ヘア|キーホルダー|マスク', n): return 'goods'
     return 'tops'
+def fixprice(it):
+    # セール中の商品は「元の値段＋セールの値段＋何%引き」がくっついて取れるので、分けて直す（20261210-01）
+    o = str(it.get('o') or ''); s = str(it.get('p') or '')
+    if not o or it.get('op') or len(s.replace(',', '')) <= 6: return it
+    if s.endswith(o): s = s[:-len(o)]
+    ok = re.compile(r'\d{1,3}(,\d{3})*$')
+    for k in range(1, len(s)):
+        a, b = s[:k], s[k:]
+        if not (ok.match(a) and ok.match(b)): continue
+        A, B = int(a.replace(',', '')), int(b.replace(',', ''))
+        if A > B and abs(B - A * (100 - int(o)) / 100) <= max(3, A * 0.02):
+            it['op'], it['p'] = a, b; return it
+    return it
 data = json.load(open('data.json', encoding='utf-8'))
 cats = json.load(open('tools/cats.json', encoding='utf-8'))
 live = [x for x in open(sys.argv[1], encoding='utf-8').read().strip().split(',') if x.strip()]
@@ -28,7 +41,7 @@ for x in new:
         have[x['id']]['a'] = today   # 載せた日（7日間「NEW」の印が出る）
         added.append(x['id'])
 missing = [i for i in live if i not in have]
-items = [have[i] for i in live if i in have]
+items = [fixprice(have[i]) for i in live if i in have]
 items.sort(key=lambda i: int(i['id']), reverse=True)
 removed = len(data['items']) - len([i for i in data['items'] if i['id'] in set(live)])
 data = {'made': now.strftime('%Y-%m-%d %H:%M'), 'items': items}
