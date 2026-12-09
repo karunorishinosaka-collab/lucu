@@ -26,6 +26,8 @@
   .hero video{position:relative;z-index:1;display:block;height:min(80vh,760px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:cover;background:#2a201a}
   @media (max-width:600px){.hero video{width:100%;height:auto;max-height:80vh}}
   main{max-width:640px;margin:0 auto;padding:0 16px 30px}
+  .fuku{text-align:center}.fuku .big{font-size:22px;font-weight:900;margin:4px 0 0;line-height:1.5}.fuku .big b{font-size:34px;color:var(--a1)}.fuku ul{text-align:left;margin:10px 0 12px;padding-left:1.3em;font-size:18px;line-height:1.7}
+  .fuku .go{display:block;width:100%;padding:16px;border:0;border-radius:999px;background:var(--a1);color:#fff;font-size:23px;font-weight:900;font-family:inherit}
   .lead{margin:24px 4px 18px;font-size:21px}
   /* 色つきの箱 */
   .box{position:relative;background:#fff;border:4px solid var(--a1);border-radius:18px;padding:16px 16px 18px;margin:0 0 18px;color:var(--dk)}
@@ -135,6 +137,17 @@
 <div class="stripe c-main"></div>
 <main>
   <p class="lead">ネパールやタイから届いた服と雑貨。柄は1枚ずつちがいます。<br>インスタグラムやフェイスブック、ウェブショップの登録は一切いりません。登録が苦手な方も大歓迎です。</p>
+  <section class="box fuku c-pink" id="fuku" style="display:none">
+    <h2 class="tag">2027年 福袋 受付中</h2>
+    <p class="big" id="fk-big"></p>
+    <ul>
+      <li>スカートコーデとパンツコーデの2種類（どちらもストールや小物入り）</li>
+      <li>好きな色・サイズ・苦手な物を、LINEで伝えられます（希望が叶う福袋）</li>
+      <li>お店で受け取る方は、送料分のサービスあり</li>
+      <li>おひとり様1個まで（2種類いっしょはOK）</li>
+    </ul>
+    <button type="button" class="go" id="fk-go">福袋を見る</button>
+  </section>
   <section class="box c-purple trial">
     <h2 class="tag">おためし中です</h2>
     <p>このページは始めたばかりです。商品の情報にまちがいがあったり、売り切れた商品が載っていたりすることがあります。その時は申し訳ございません。</p>
@@ -210,7 +223,7 @@
 <script>
 (function(){
   var LINE_ID="%40212nahsk", PAGE=10, IMG="https://baseec-img-mng.akamaized.net/images/item/origin/", WEB="https://ajianlucu.thebase.in/items/";
-  var CATS=[["all","すべて","c-main"],["new","新着","c-pink"],["pants","パンツ","c-pink"],["skirt","スカート","c-blue"],["one","ワンピース","c-purple"],["tops","上に着る服","c-green"],["bag","バッグ","c-yellow"],["goods","小物","c-blue"],["yak","ヤク","c-yellow"]];
+  var CATS=[["all","すべて","c-main"],["fuku","福袋","c-pink"],["new","新着","c-blue"],["pants","パンツ","c-pink"],["skirt","スカート","c-blue"],["one","ワンピース","c-purple"],["tops","上に着る服","c-green"],["bag","バッグ","c-yellow"],["goods","小物","c-blue"],["yak","ヤク","c-yellow"]];
   var ROT=["c-pink","c-blue","c-yellow","c-green","c-purple","c-main"], curT="c-main";
   function mandala(){var s='<svg viewBox="-150 -150 300 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle r="22"/><circle r="64"/><circle r="118"/>';for(var a=0;a<360;a+=45)s+='<ellipse cy="-43" rx="13" ry="21" transform="rotate('+a+')"/>';for(a=0;a<360;a+=30)s+='<ellipse cy="-91" rx="17" ry="27" transform="rotate('+a+')"/>';return s+"</g></svg>";}
   [].forEach.call(document.querySelectorAll(".md"),function(e){e.innerHTML=mandala();});
@@ -218,11 +231,13 @@
   var ITEMS=[], list=[], cur="all", shown=PAGE;
   function isNew(it){return !!it.a&&(Date.now()-Date.parse(it.a+"T00:00:00+09:00"))<8*86400000;}
   function yen(n){return n.toLocaleString("ja-JP");}
+  function isFuku(it){return /福袋/.test(it.n);}
+  function isTou(it){return isFuku(it)&&/離島/.test(it.n);}
   function num(it){return parseInt(String(it.p).replace(/,/g,""),10)||0;}
   function src(h,w){return IMG+h+"?imformat=generic&q=90&im=Resize,width="+w+",type=normal";}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-  function shipLine(it){return num(it)>=FREE?'<span class="sf free">送料無料</span>':'<span class="sf">送料600円（小さい物は250円）・'+yen(FREE)+'円以上で無料</span>';}
-  function lineMsg(it,sel){return "【これ欲しい】"+it.n+"（¥"+it.p+"）"+(it.v&&it.v.length?"\n色・柄："+(sel||"まだ決めていません"):"")+"\n（ホームページを見ました）\nまだありますか？";}
+  function shipLine(it){if(isTou(it))return '<span class="sf">北海道・沖縄・離島の方だけ、福袋といっしょにご注文ください</span>';if(isFuku(it))return '<span class="sf free">送料込み（北海道・沖縄・離島の方は別に送料がかかります）</span>';return num(it)>=FREE?'<span class="sf free">送料無料</span>':'<span class="sf">送料600円（小さい物は250円）・'+yen(FREE)+'円以上で無料</span>';}
+  function lineMsg(it,sel){if(isFuku(it)&&!isTou(it))return "【福袋がほしい】"+it.n+"（¥"+it.p+"）"+(it.v&&it.v.length?"\nサイズ："+(sel||"まだ決めていません"):"")+"\nご希望（好きな色・雰囲気・苦手な物・イヤリング希望など）：\n受け取り（配送・お店で受け取り）：\n（ホームページを見ました）";return "【これ欲しい】"+it.n+"（¥"+it.p+"）"+(it.v&&it.v.length?"\n色・柄："+(sel||"まだ決めていません"):"")+"\n（ホームページを見ました）\nまだありますか？";}
   function lineUrl(it,sel){return "https://line.me/R/oaMessage/"+LINE_ID+"/?"+encodeURIComponent(lineMsg(it,sel));}
   var TRUCK='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l3.5 3.5V16H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></svg>';
   document.getElementById("ship").innerHTML=TRUCK+(FREE===8000?
@@ -247,7 +262,7 @@
   }
   function varBox(it,lineA){
     var vs=it.v;if(!vs||!vs.length)return null;var w=document.createElement("div");w.className="var";
-    w.innerHTML='<p class="vt">色・柄をえらぶ（'+vs.length+'種類）</p><div class="vb"></div><p class="vn">①②などの番号は、写真や説明に書かれた番号です</p>';
+    w.innerHTML=isFuku(it)?'<p class="vt">サイズをえらぶ</p><div class="vb"></div>':'<p class="vt">色・柄をえらぶ（'+vs.length+'種類）</p><div class="vb"></div><p class="vn">①②などの番号は、写真や説明に書かれた番号です</p>';
     var vb=w.querySelector(".vb");
     vs.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x;
       b.onclick=function(e){e.stopPropagation();[].forEach.call(vb.children,function(c){c.className=c===b?"on":"";});lineA.href=lineUrl(it,x);};vb.appendChild(b);});
@@ -255,12 +270,12 @@
   }
   var tabs=document.getElementById("tabs"),q=document.getElementById("q"),grid=document.getElementById("grid");
   CATS.forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c[1];b.className=c[2]+(c[0]==="all"?" on":"");
-    b.onclick=function(){cur=c[0];curT=c[2];shown=PAGE;[].forEach.call(tabs.children,function(x,j){x.className=CATS[j][2]+(x===b?" on":"");});document.getElementById("tabsbar").className="tabsbar "+curT;document.getElementById("more").className="more "+curT;render();};tabs.appendChild(b);});
+    b.dataset.k=c[0];b.onclick=function(){cur=c[0];curT=c[2];shown=PAGE;[].forEach.call(tabs.children,function(x,j){x.className=CATS[j][2]+(x===b?" on":"");});document.getElementById("tabsbar").className="tabsbar "+curT;document.getElementById("more").className="more "+curT;render();};tabs.appendChild(b);});
   q.addEventListener("input",function(){shown=PAGE;render();});
   function render(){
     var k=q.value.trim();
     list=ITEMS.filter(function(it){
-      if(cur==="yak"){if(!/ヤク/.test(it.n+it.d))return false;}else if(cur==="new"){if(!isNew(it))return false;}else if(cur!=="all"&&it.c!==cur)return false;
+      if(cur==="yak"){if(!/ヤク/.test(it.n+it.d)||isFuku(it))return false;}else if(cur==="fuku"){if(!isFuku(it))return false;}else if(cur==="new"){if(!isNew(it))return false;}else if(cur!=="all"&&(it.c!==cur||isFuku(it)))return false;
       return !k||(it.n+" "+it.d).indexOf(k)>=0;});
     document.getElementById("count").textContent=list.length+"点";
     grid.innerHTML="";
@@ -299,7 +314,14 @@
   document.getElementById("x").onclick=function(){sheet.className="sheet";};
   sheet.onclick=function(e){if(e.target===sheet)sheet.className="sheet";};
   fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(D){
-    ITEMS=D.items||[];if(!ITEMS.some(isNew)){var nb=tabs.children[1];if(nb)nb.style.display="none";}document.getElementById("foot").textContent="アジアン雑貨ルチュ　商品は毎日自動で更新（最終 "+D.made+"）　20261118-05";render();
+    ITEMS=D.items||[];function tab(k){return tabs.querySelector('[data-k="'+k+'"]');}if(!ITEMS.some(isNew)){tab("new").style.display="none";}
+    var fk=ITEMS.filter(function(it){return isFuku(it)&&!isTou(it);});
+    if(fk.length){var m=/([\d,]+)円相当/.exec(fk[0].d||""),pr=Math.min.apply(null,fk.map(num));
+      document.getElementById("fk-big").innerHTML=(m?"総額"+m[1]+"円相当が<br>":"")+"<b>"+yen(pr)+"円</b>（送料込み）";
+      document.getElementById("fuku").style.display="block";
+      document.getElementById("fk-go").onclick=function(){tab("fuku").click();document.getElementById("tabsbar").scrollIntoView({behavior:"smooth"});};
+    }else{tab("fuku").style.display="none";}
+    var K=(/[?&]k=([a-z]+)/.exec(location.search)||[])[1];if(K&&tab(K)&&tab(K).style.display!=="none"){tab(K).click();setTimeout(function(){document.getElementById("tabsbar").scrollIntoView();},300);}document.getElementById("foot").textContent="アジアン雑貨ルチュ　商品は毎日自動で更新（最終 "+D.made+"）　20261209-01";render();
   }).catch(function(){grid.innerHTML='<p class="loading">読み込めませんでした。少し待ってから、もう一度開いてください。</p>';});
 })();
 </script>
