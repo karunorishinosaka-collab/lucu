@@ -15,8 +15,15 @@ items = {i['id']: i for i in json.load(open('data.json', encoding='utf-8'))['ite
 new = [items[i] for i in news['pending'] if i in items]
 if not new: sys.exit('まだ知らせていない新着はありません')
 new.sort(key=lambda i: int(i['id']), reverse=True)
-lines = '\n'.join('・%s（¥%s）' % (i['n'], i['p']) for i in new[:5])
-more = '\nほか%d点' % (len(new) - 5) if len(new) > 5 else ''
+# 同じ名前の商品（色ちがいなど）は1行にまとめる（20261221）
+groups = []
+for i in new:
+    g = next((g for g in groups if g[0]['n'] == i['n']), None)
+    if g: g.append(i)
+    else: groups.append([i])
+lines = '\n'.join('・%s（¥%s）%s' % (g[0]['n'], g[0]['p'], '%d点' % len(g) if len(g) > 1 else '') for g in groups[:5])
+rest = sum(len(g) for g in groups[5:])
+more = '\nほか%d点' % rest if rest else ''
 free = '8,000円' if today < FREE_DAY else '1万円'
 b1 = ('【新着】アジアン雑貨ルチュに、新しい服と雑貨が%d点入りました\n\n%s%s\n\n↓写真は「ルチュ かんたんLINEショップ」で見られます（「新着」のボタンを押すとすぐ出ます）\n%s'
       % (len(new), lines, more, URL))
